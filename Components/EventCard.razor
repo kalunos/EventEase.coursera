@@ -1,0 +1,48 @@
+<div class="card h-100 shadow-sm border-0">
+    <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h5 class="card-title mb-2">@SafeName</h5>
+                <div class="small text-muted">
+                    <div><strong>Date:</strong> @SafeDate</div>
+                    <div><strong>Location:</strong> @SafeLocation</div>
+                </div>
+            </div>
+            <span class="badge bg-primary-subtle text-primary">@SafeCategory</span>
+        </div>
+
+        <p class="card-text flex-grow-1">@SafeDescription</p>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <a class="btn btn-outline-primary btn-sm" href="/events/@SafeEventId">View Details</a>
+            <a class="btn btn-primary btn-sm" href="/register">Register</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string EventId { get; set; } = string.Empty;
+
+    [Parameter]
+    public string EventName { get; set; } = "Untitled Event";
+
+    [Parameter]
+    public string EventDate { get; set; } = "TBD";
+
+    [Parameter]
+    public string EventLocation { get; set; } = "Online";
+
+    [Parameter]
+    public string Description { get; set; } = "A polished event experience is on the way.";
+
+    [Parameter]
+    public string Category { get; set; } = "Featured";
+
+    private string SafeEventId => string.IsNullOrWhiteSpace(EventId) ? "event" : EventId.Trim().ToLowerInvariant();
+    private string SafeName => string.IsNullOrWhiteSpace(EventName) ? "Untitled Event" : EventName.Trim();
+    private string SafeDate => string.IsNullOrWhiteSpace(EventDate) ? "TBD" : EventDate.Trim();
+    private string SafeLocation => string.IsNullOrWhiteSpace(EventLocation) ? "Online" : EventLocation.Trim();
+    private string SafeDescription => string.IsNullOrWhiteSpace(Description) ? "A polished event experience is on the way." : Description.Trim();
+    private string SafeCategory => string.IsNullOrWhiteSpace(Category) ? "Featured" : Category.Trim();
+}

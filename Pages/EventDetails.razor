@@ -1,0 +1,66 @@
+@page "/events/{id}"
+@using EventEase.Models
+
+<PageTitle>@(SelectedEvent?.Name ?? "Event Details")</PageTitle>
+
+@if (SelectedEvent is null)
+{
+    <div class="alert alert-warning">
+        The requested event could not be found. <a href="/events" class="alert-link">Return to the events list</a>.
+    </div>
+}
+else
+{
+    <div class="container-fluid px-0">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/events">Events</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@SelectedEvent.Name</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <span class="badge bg-primary-subtle text-primary mb-3">@SelectedEvent.Category</span>
+                        <h1 class="display-6 mb-3">@SelectedEvent.Name</h1>
+                        <p class="lead">@SelectedEvent.Description</p>
+
+                        <div class="row g-3 mt-3">
+                            <div class="col-sm-6">
+                                <div class="border rounded p-3">
+                                    <div class="text-muted small">Date</div>
+                                    <div class="fw-semibold">@SelectedEvent.Date</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="border rounded p-3">
+                                    <div class="text-muted small">Location</div>
+                                    <div class="fw-semibold">@SelectedEvent.Location</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <h2 class="h5 mb-3">Reserve your spot</h2>
+                        <p class="text-muted">Secure your place for this event and receive updates about the agenda.</p>
+                        <a class="btn btn-primary w-100" href="/register">Register Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string Id { get; set; } = string.Empty;
+
+    private EventItem? SelectedEvent => EventStore.GetEvents().FirstOrDefault(e => string.Equals(e.Id, Id, StringComparison.OrdinalIgnoreCase));
+}

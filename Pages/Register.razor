@@ -1,0 +1,73 @@
+@page "/register"
+@using EventEase.Models
+@using EventEase.Services
+@inject SessionState SessionState
+
+<PageTitle>Register</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-3">Register for an Event</h1>
+                <p class="text-muted mb-4">Complete the form below to reserve your place at an EventEase experience.</p>
+
+                <div class="alert alert-info" role="status">
+                    <strong>Session tracker:</strong> @SessionState.RegisteredCount registration(s) recorded.
+                    @if (!string.IsNullOrWhiteSpace(SessionState.LastRegisteredName))
+                    {
+                        <span> Last signup: @SessionState.LastRegisteredName for @SessionState.LastRegisteredEvent.</span>
+                    }
+                </div>
+
+                <EditForm Model="Model" OnValidSubmit="HandleSubmit">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <InputText class="form-control" @bind-Value="Model.FullName" placeholder="Alex Morgan" />
+                        <ValidationMessage For="() => Model.FullName" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <InputText class="form-control" type="email" @bind-Value="Model.Email"
+                                   placeholder="alex@example.com" />
+                        <ValidationMessage For="() => Model.Email" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Preferred Event</label>
+                        <InputSelect class="form-select" @bind-Value="Model.PreferredEvent">
+                            <option value="">Select an event</option>
+                            <option value="Summer Launch">Summer Launch</option>
+                            <option value="Design Meetup">Design Meetup</option>
+                            <option value="Community Workshop">Community Workshop</option>
+                        </InputSelect>
+                        <ValidationMessage For="() => Model.PreferredEvent" />
+                    </div>
+                    <button class="btn btn-primary" type="submit">Submit Registration</button>
+                </EditForm>
+
+                @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+                {
+                    <div class="alert alert-success mt-3">@SuccessMessage</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private RegistrationModel Model { get; set; } = new();
+    private string? SuccessMessage { get; set; }
+
+    private void HandleSubmit()
+    {
+        var fullName = Model.FullName?.Trim() ?? string.Empty;
+        var preferredEvent = Model.PreferredEvent?.Trim() ?? string.Empty;
+
+        SessionState.Register(fullName, preferredEvent);
+        SuccessMessage = $"Thanks, {fullName}! Your registration for {preferredEvent} has been recorded.";
+        Model = new RegistrationModel();
+    }
+}

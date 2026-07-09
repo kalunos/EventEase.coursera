@@ -1,0 +1,61 @@
+@page "/events"
+@using EventEase.Models
+@using EventEase.Services
+@inject SessionState SessionState
+
+<PageTitle>Events</PageTitle>
+
+<div class="mb-4">
+    <h1 class="mb-2">Upcoming Events</h1>
+    <p class="text-muted mb-0">Browse our curated experiences and jump into details or registration in a single flow.
+    </p>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Attendance Tracker</h2>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="border rounded p-3">
+                    <div class="text-muted small">Total registrations</div>
+                    <div class="fw-semibold fs-5">@SessionState.RegisteredCount</div>
+                </div>
+            </div>
+            @foreach (var attendance in SessionState.AttendanceByEvent.OrderByDescending(x => x.Value))
+            {
+                <div class="col-md-4">
+                    <div class="border rounded p-3">
+                        <div class="text-muted small">@attendance.Key</div>
+                        <div class="fw-semibold fs-5">@attendance.Value attendee(s)</div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <Virtualize ItemsProvider="LoadEvents" Context="eventItem" OverscanCount="3">
+        <ItemContent>
+            <div class="col-md-6 col-lg-4">
+                <EventCard EventId="@eventItem.Id" EventName="@eventItem.Name" EventDate="@eventItem.Date"
+                           EventLocation="@eventItem.Location" Description="@eventItem.Description"
+                           Category="@eventItem.Category" />
+            </div>
+        </ItemContent>
+    </Virtualize>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<EventItem> EventCatalog = EventStore.GetEvents();
+
+    private ValueTask<ItemsProviderResult<EventItem>> LoadEvents(ItemsProviderRequest request)
+    {
+        var items = EventCatalog
+            .Skip(request.StartIndex)
+            .Take(request.Count)
+            .ToList();
+
+        return ValueTask.FromResult(new ItemsProviderResult<EventItem>(items, EventCatalog.Count));
+    }
+}
